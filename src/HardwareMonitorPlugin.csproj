@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    macOS build. Writes the plugin folder that Logi Plugin Service runs in place:
+
+        bin/<Configuration>/bin/HardwareMonitorPlugin.dll   this project
+        bin/<Configuration>/metadata/, bin/<Configuration>/  copied from ./package
+
+    then links that folder into the service's Plugins directory and asks the service to reload.
+    Set NoPluginLink=true to build without touching the installed service.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <RootNamespace>Loupedeck.HardwareMonitorPlugin</RootNamespace>
+    <AssemblyName>HardwareMonitorPlugin</AssemblyName>
+
+    <!-- The service loads the DLL by path; it wants no deps.json and no framework sub-folder. -->
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+
+    <PluginShortName>HardwareMonitor</PluginShortName>
+    <ServiceApp>/Applications/Utilities/LogiPluginService.app</ServiceApp>
+    <ServicePlugins>$(HOME)/Library/Application Support/Logi/LogiPluginService/Plugins</ServicePlugins>
+    <RepoRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../'))</RepoRoot>
+    <PluginFolder>$(RepoRoot)bin/$(Configuration)/</PluginFolder>
+    <OutputPath>$(PluginFolder)bin/</OutputPath>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <!-- Compiled against the service's own PluginApi.dll and never shipped with a copy of it: a
+       plugin folder that contains one is refused. -->
+  <ItemGroup>
+    <Reference Include="PluginApi" HintPath="$(ServiceApp)/Contents/MonoBundle/PluginApi.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="HardwareMonitorPackage" AfterTargets="Build">
+    <ItemGroup>
+      <PackageFile Include="package/**/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(PackageFile)" DestinationFiles="@(PackageFile->'$(PluginFolder)%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+
+  <Target Name="HardwareMonitorInstall" AfterTargets="HardwareMonitorPackage" Condition="'$(NoPluginLink)' != 'true'">
+    <MakeDir Directories="$(ServicePlugins)" />
+    <WriteLinesToFile File="$(ServicePlugins)/$(AssemblyName).link" Lines="$(PluginFolder)" Overwrite="true" />
+    <Exec Command="open loupedeck:plugin/$(PluginShortName)/reload" ContinueOnError="true" StandardOutputImportance="low" />
+    <Message Importance="high" Text="$(PluginShortName) -> $(PluginFolder)" />
+  </Target>
+
+  <Target Name="HardwareMonitorUninstall" AfterTargets="Clean">
+    <Delete Files="$(ServicePlugins)/$(AssemblyName).link" />
+    <RemoveDir Directories="$(PluginFolder)" />
+  </Target>
+
+</Project>

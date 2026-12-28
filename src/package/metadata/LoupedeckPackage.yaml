@@ -1,0 +1,65 @@
+# ==================================================================================================
+# GENERAL SETTINGS
+# ==================================================================================================
+
+# Package type. Must be plugin4 for plugins.
+type: plugin4
+
+# Name that identifies the plugin. The Logi Plugin Service uses it for the reload URL.
+name: HardwareMonitor
+
+# Plugin name that is shown to the user.
+displayName: HardwareMonitor
+
+# Short description of the plugin.
+description: Live CPU, GPU, RAM, network, disk, battery and process stats of this Mac, plus clock and weather, on device keys.
+
+# Name of the plugin library file.
+pluginFileName: HardwareMonitorPlugin.dll
+
+# Plugin version.
+version: 1.3
+
+# Author of the plugin. The author can be a company or an individual developer.
+author: GO
+
+# Copyright information.
+copyright: Copyright © 2026 GO. MIT licensed.
+
+
+# ==================================================================================================
+# PLUGIN PROPERTIES
+# ==================================================================================================
+
+# Location of plugin files on macOS (relative to the plugin base directory).
+pluginFolderMac: bin
+
+# List of devices the plugin is optimized for.
+supportedDevices:
+    - MxCreativeKeypad
+
+# List of plugin capabilities.
+pluginCapabilities:
+    # The stats belong to the machine, not to any application.
+    - HasNoApplication
+
+# Minimum Loupedeck version supported by the plugin. The plugin is a .NET 10 assembly;
+# the Logi Plugin Service hosts that runtime from version 6.4.
+minimumLoupedeckVersion: 6.4
+
+
+# ==================================================================================================
+# LOUPEDECK MARKETPLACE SETTINGS
+# ==================================================================================================
+
+# Name of the license that the plugin is licensed under.
+license: MIT
+
+# URL of the plugin license.
+licenseUrl: https://opensource.org/licenses/MIT
+
+# URL of the support page where the users can send improvement suggestions and report bugs.
+supportPageUrl: https://github.com/GavryschukOleg/HardwareMonitor/issues
+
+# URL of the plugin homepage.
+homePageUrl: https://github.com/GavryschukOleg/HardwareMonitor
